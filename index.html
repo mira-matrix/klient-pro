@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f7fc">
+<title>КЛИЕНТ PRO — Твой личный помощник</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f7fc;
+    color: #26334b;
+}
+
+.app {
+    max-width: 1200px;
+    margin: auto;
+    padding: 24px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    background: #20365f;
+    color: #e8c77d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.logo h1 {
+    font-size: 21px;
+    color: #20365f;
+    letter-spacing: 1px;
+}
+
+.logo p {
+    color: #8b95a8;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.profile {
+    background: white;
+    padding: 11px 16px;
+    border-radius: 14px;
+    color: #52617b;
+    font-size: 13px;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    font-size: 27px;
+    color: #20365f;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: #8b95a8;
+    font-size: 14px;
+}
+
+.section-title {
+    font-size: 17px;
+    color: #20365f;
+    margin: 25px 0 15px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.card {
+    background: white;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 4px 18px rgba(40, 57, 91, 0.04);
+}
+
+.card-label {
+    color: #8994a8;
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.card-value {
+    font-size: 27px;
+    font-weight: bold;
+    color: #20365f;
+}
+
+.card-note {
+    font-size: 12px;
+    color: #a0a9b8;
+    margin-top: 8px;
+}
+
+.schedule {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.appointment {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.time {
+    background: #edf1fa;
+    color: #20365f;
+    padding: 12px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.appointment h3 {
+    font-size: 15px;
+    margin-bottom: 5px;
+}
+
+.appointment p {
+    font-size: 12px;
+    color: #8994a8;
+}
+
+.empty {
+    color: #a0a9b8;
+    font-size: 14px;
+    padding: 12px 0;
+}
+
+.actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.action {
+    background: white;
+    border: 1px solid #e8edf5;
+    border-radius: 15px;
+    padding: 17px 10px;
+    text-align: center;
+    cursor: pointer;
+    color: #20365f;
+    font-size: 13px;
+}
+
+.action span {
+    display: block;
+    font-size: 24px;
+    margin-bottom: 9px;
+}
+
+.action:hover {
+    background: #edf1fa;
+}
+
+.bottom-note {
+    text-align: center;
+    color: #a0a9b8;
+    font-size: 11px;
+    margin-top: 35px;
+    padding-bottom: 20px;
+}
+
+@media (max-width: 700px) {
+    .app {
+        padding: 17px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .schedule {
+        grid-template-columns: 1fr;
+    }
+
+    .actions {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .welcome h2 {
+        font-size: 23px;
+    }
+
+    .profile {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">К</div>
+            <div>
+                <h1>КЛИЕНТ PRO</h1>
+                <p>Твой личный помощник</p>
+            </div>
+        </div>
+
+        <div class="profile">Личный кабинет мастера</div>
+    </header>
+
+    <section class="welcome">
+        <h2>Добро пожаловать!</h2>
+        <p>Всё самое важное для работы — в одном месте.</p>
+    </section>
+
+    <h3 class="section-title">Мои показатели</h3>
+
+    <section class="stats">
+        <div class="card">
+            <div class="card-label">Клиенты</div>
+            <div class="card-value">0</div>
+            <div class="card-note">В вашей базе</div>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Доходы за месяц</div>
+            <div class="card-value">0 BYN</div>
+            <div class="card-note">По состоявшимся записям</div>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Расходы за месяц</div>
+            <div class="card-value">0 BYN</div>
+            <div class="card-note">Ваши расходы</div>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Баланс за месяц</div>
+            <div class="card-value">0 BYN</div>
+            <div class="card-note">Доходы минус расходы</div>
+        </div>
+    </section>
+
+    <h3 class="section-title">Записи на сегодня</h3>
+
+    <section class="schedule">
+        <div class="card">
+            <div class="card-label">Ближайшая запись</div>
+            <p class="empty">Пока записей нет</p>
+        </div>
+
+        <div class="card">
+            <div class="card-label">Всего сегодня</div>
+            <div class="card-value">0</div>
+            <div class="card-note">Запланированных посещений</div>
+        </div>
+    </section>
+
+    <h3 class="section-title">Быстрые действия</h3>
+
+    <section class="actions">
+        <button class="action" onclick="showMessage()">
+            <span>＋</span>
+            Добавить клиента
+        </button>
+
+        <button class="action" onclick="showMessage()">
+            <span>▣</span>
+            Создать запись
+        </button>
+
+        <button class="action" onclick="showMessage()">
+            <span>◇</span>
+            Добавить услугу
+        </button>
+
+        <button class="action" onclick="showMessage()">
+            <span>−</span>
+            Добавить расход
+        </button>
+    </section>
+
+    <div class="bottom-note">
+        КЛИЕНТ PRO · Твой личный помощник
+    </div>
+
+</div>
+
+<script>
+function showMessage() {
+    alert("Этот раздел мы подключим на следующем этапе.");
+}
+</script>
+
+</body>
+</html>
