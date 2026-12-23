@@ -45,16 +45,20 @@ select{min-height:43px}
 </style>
 </head>
 <body>
-
 <section id="auth" class="container">
   <div class="card" style="max-width:430px;margin:55px auto">
     <div class="logo">КЛИЕНТ <span>PRO</span></div>
     <div class="subtitle">Твой личный помощник</div>
     <h2 style="margin-top:30px">Вход в приложение</h2>
-    <label>Email</label>
-    <input id="email" type="email" placeholder="Введите электронную почту">
-    <label>Пароль</label>
-    <input id="password" type="password" placeholder="Введите пароль">
+    <div id="connectionBox" class="message">
+      <b>Подключение к базе данных</b><br>
+      Вставьте Publishable key из Supabase → Project Settings → API Keys и нажмите «Сохранить подключение».
+      <label>Supabase Publishable key</label>
+      <input id="supabaseKeyInput" type="text" autocomplete="off" placeholder="sb_publishable_...">
+      <button class="btn btn-light" style="width:100%" onclick="saveSupabaseKey()">Сохранить подключение</button>
+    </div>
+    <label>Email</label><input id="email" type="email" placeholder="Введите электронную почту">
+    <label>Пароль</label><input id="password" type="password" placeholder="Введите пароль">
     <button class="btn" style="width:100%" onclick="signIn()">Войти</button>
     <button class="btn btn-light" style="width:100%" onclick="signUp()">Регистрация</button>
     <div id="authMessage" class="message hidden"></div>
@@ -63,13 +67,9 @@ select{min-height:43px}
 
 <div id="app" class="hidden">
 <header>
-  <div>
-    <div class="logo">КЛИЕНТ <span>PRO</span></div>
-    <div class="subtitle">Твой личный помощник</div>
-  </div>
+  <div><div class="logo">КЛИЕНТ <span>PRO</span></div><div class="subtitle">Твой личный помощник</div></div>
   <button class="btn btn-light btn-small" onclick="signOut()">Выйти</button>
 </header>
-
 <main class="container">
 <nav>
   <button class="nav-btn active" onclick="showPage('home',this)">Главная</button>
@@ -81,8 +81,7 @@ select{min-height:43px}
 </nav>
 
 <section id="page-home" class="page">
-  <h1>Добро пожаловать!</h1>
-  <p class="muted">Ваш рабочий кабинет в КЛИЕНТ PRO.</p>
+  <h1>Добро пожаловать!</h1><p class="muted">Ваш рабочий кабинет в КЛИЕНТ PRO.</p>
   <div class="grid">
     <div class="stat">Клиенты<strong id="homeClients">0</strong></div>
     <div class="stat">Услуги<strong id="homeServices">0</strong></div>
@@ -95,152 +94,54 @@ select{min-height:43px}
 </section>
 
 <section id="page-clients" class="page hidden">
-  <h1>Мои клиенты</h1>
-  <p class="muted">База клиентов и заметки мастера.</p>
+  <h1>Мои клиенты</h1><p class="muted">База клиентов и заметки мастера.</p>
   <div class="card">
-    <h2 id="clientFormTitle">Добавить клиента</h2>
-    <input type="hidden" id="clientId">
+    <h2 id="clientFormTitle">Добавить клиента</h2><input type="hidden" id="clientId">
     <div class="form-grid">
       <div><label>Имя</label><input id="firstName" placeholder="Имя"></div>
       <div><label>Фамилия</label><input id="lastName" placeholder="Фамилия"></div>
     </div>
-    <label>Телефон</label>
-    <input id="phone" placeholder="Номер телефона">
-    <label>Заметки мастера</label>
-    <textarea id="notes" placeholder="Заметки о клиенте"></textarea>
+    <label>Телефон</label><input id="phone" placeholder="Номер телефона">
+    <label>Заметки мастера</label><textarea id="notes" placeholder="Заметки о клиенте"></textarea>
     <button class="btn" onclick="saveClient()">Сохранить клиента</button>
     <button class="btn btn-light" onclick="clearClientForm()">Очистить</button>
     <div id="clientMessage" class="message hidden"></div>
   </div>
-  <div class="card">
-    <h2>Список клиентов</h2>
-    <div id="clientsList"></div>
-  </div>
+  <div class="card"><h2>Список клиентов</h2><div id="clientsList"></div></div>
 </section>
 
 <section id="page-services" class="page hidden">
-  <h1>Услуги и цены</h1>
-  <p class="muted">Создавайте свой список услуг и управляйте стоимостью.</p>
+  <h1>Услуги и цены</h1><p class="muted">Создавайте свой список услуг и управляйте стоимостью.</p>
   <div class="card">
-    <h2 id="serviceFormTitle">Добавить услугу</h2>
-    <input type="hidden" id="serviceId">
-    <label>Название услуги</label>
-    <input id="serviceName" placeholder="Например, Маникюр">
+    <h2 id="serviceFormTitle">Добавить услугу</h2><input type="hidden" id="serviceId">
+    <label>Название услуги</label><input id="serviceName" placeholder="Например, Маникюр">
     <div class="form-grid">
-      <div>
-        <label>Стоимость (BYN)</label>
-        <input id="servicePrice" type="number" min="0" step="0.01" placeholder="0.00">
-      </div>
-      <div>
-        <label>Продолжительность (минуты)</label>
-        <input id="serviceDuration" type="number" min="1" placeholder="60">
-      </div>
+      <div><label>Стоимость (BYN)</label><input id="servicePrice" type="number" min="0" step="0.01" placeholder="0.00"></div>
+      <div><label>Продолжительность (минуты)</label><input id="serviceDuration" type="number" min="1" placeholder="60"></div>
     </div>
-    <label>Интервал до повторной записи (дней)</label>
-    <input id="serviceInterval" type="number" min="0" placeholder="Например, 21">
+    <label>Интервал до повторной записи (дней)</label><input id="serviceInterval" type="number" min="0" placeholder="Например, 21">
     <p class="muted">Интервал можно оставить пустым, если он не нужен.</p>
     <button class="btn" onclick="saveService()">Сохранить услугу</button>
     <button class="btn btn-light" onclick="clearServiceForm()">Очистить</button>
     <div id="serviceMessage" class="message hidden"></div>
   </div>
-  <div class="card">
-    <h2>Мои услуги</h2>
-    <div id="servicesList"></div>
-  </div>
+  <div class="card"><h2>Мои услуги</h2><div id="servicesList"></div></div>
 </section>
 
 <section id="page-appointments" class="page hidden">
-  <h1>Записи</h1>
-  <p class="muted">Планируйте визиты и отслеживайте их статус.</p>
-  <div class="card">
-    <h2 id="appointmentFormTitle">Новая запись</h2>
-    <input type="hidden" id="appointmentId">
-    <label>Клиент</label>
-    <select id="appointmentClient"><option value="">Выберите клиента</option></select>
-    <label>Услуга</label>
-    <select id="appointmentService"><option value="">Выберите услугу</option></select>
-    <div class="form-grid">
-      <div><label>Дата</label><input id="appointmentDate" type="date"></div>
-      <div><label>Время</label><input id="appointmentTime" type="time"></div>
-    </div>
-    <div class="form-grid">
-      <div><label>Длительность (мин.)</label><input id="appointmentDuration" type="number" min="1"></div>
-      <div><label>Стоимость (BYN)</label><input id="appointmentPrice" type="number" min="0" step="0.01"></div>
-    </div>
-    <label>Статус</label>
-    <select id="appointmentStatus">
-      <option value="Ожидает">Ожидает</option>
-      <option value="Состоялась">Состоялась</option>
-      <option value="Отменена">Отменена</option>
-      <option value="Перенесена">Перенесена</option>
-    </select>
-    <button class="btn" onclick="saveAppointment()">Сохранить запись</button>
-    <button class="btn btn-light" onclick="clearAppointmentForm()">Очистить</button>
-    <div id="appointmentMessage" class="message hidden"></div>
-  </div>
-  <div class="card">
-    <h2>Список записей</h2>
-    <div id="appointmentsList"></div>
-  </div>
-</section>
-
-<section id="page-finance" class="page hidden">
-  <h1>Финансы</h1>
-  <div class="grid">
-    <div class="stat">Доходы<strong id="financeIncome">0,00 BYN</strong></div>
-    <div class="stat">Расходы<strong id="financeExpenses">0,00 BYN</strong></div>
-    <div class="stat">Баланс<strong id="financeBalance">0,00 BYN</strong></div>
-  </div>
-  <div class="card">
-    <h2>Добавить расход</h2>
-    <input type="hidden" id="expenseId">
-    <label>Название расхода</label>
-    <input id="expenseTitle" placeholder="Например, закупка материалов">
-    <div class="form-grid">
-      <div><label>Сумма (BYN)</label><input id="expenseAmount" type="number" min="0.01" step="0.01"></div>
-      <div><label>Дата</label><input id="expenseDate" type="date"></div>
-    </div>
-    <label>Категория</label>
-    <select id="expenseCategory">
-      <option>Материалы</option>
-      <option>Аренда</option>
-      <option>Реклама</option>
-      <option>Обучение</option>
-      <option>Оборудование</option>
-      <option>Прочее</option>
-    </select>
-    <label>Комментарий</label>
-    <textarea id="expenseNotes"></textarea>
-    <button class="btn" onclick="saveExpense()">Сохранить расход</button>
-    <button class="btn btn-light" onclick="clearExpenseForm()">Очистить</button>
-    <div id="expenseMessage" class="message hidden"></div>
-  </div>
-  <div class="card">
-    <h2>История расходов</h2>
-    <div id="expensesList"></div>
-  </div>
-  <div class="card">
-    <h2>Доходы от записей</h2>
-    <p class="muted">В доходы включаются записи со статусом «Состоялась».</p>
-    <div id="incomeList"></div>
-  </div>
-</section>
-
-<section id="page-settings" class="page hidden">
-  <h1>Настройки</h1>
-  <div class="card">
-    <h2>Рабочий кабинет</h2>
-    <label>Название кабинета</label>
-    <input id="settingBusinessName" placeholder="Мой кабинет">
-    <label>Имя мастера</label>
-    <input id="settingMasterName" placeholder="Ваше имя">
-    <label>Телефон для связи</label>
-    <input id="settingPhone" placeholder="Номер телефона">
-    <p class="muted">Валюта приложения: BYN</p>
-    <button class="btn" onclick="saveSettings()">Сохранить настройки</button>
-    <div id="settingsMessage" class="message hidden"></div>
-  </div>
-</section>
+<h1>Записи</h1><p class="muted">Планируйте визиты и отслеживайте их статус.</p>
+<div class="card"><h2 id="appointmentFormTitle">Новая запись</h2><input type="hidden" id="appointmentId">
+<label>Клиент</label><select id="appointmentClient"><option value="">Выберите клиента</option></select>
+<label>Услуга</label><select id="appointmentService"><option value="">Выберите услугу</option></select>
+<div class="form-grid"><div><label>Дата</label><input id="appointmentDate" type="date"></div><div><label>Время</label><input id="appointmentTime" type="time"></div></div>
+<div class="form-grid"><div><label>Длительность (мин.)</label><input id="appointmentDuration" type="number" min="1"></div><div><label>Стоимость (BYN)</label><input id="appointmentPrice" type="number" min="0" step="0.01"></div></div>
+<label>Статус</label><select id="appointmentStatus"><option value="Ожидает">Ожидает</option><option value="Состоялась">Состоялась</option><option value="Отменена">Отменена</option><option value="Перенесена">Перенесена</option></select>
+<button class="btn" onclick="saveAppointment()">Сохранить запись</button><button class="btn btn-light" onclick="clearAppointmentForm()">Очистить</button><div id="appointmentMessage" class="message hidden"></div></div>
+<div class="card"><h2>Список записей</h2><div id="appointmentsList"></div></div></section>
+  <section id="page-finance" class="page hidden"><h1>Финансы</h1><div class="grid"><div class="stat">Доходы<strong id="financeIncome">0,00 BYN</strong></div><div class="stat">Расходы<strong id="financeExpenses">0,00 BYN</strong></div><div class="stat">Баланс<strong id="financeBalance">0,00 BYN</strong></div></div>
+<div class="card"><h2>Добавить расход</h2><input type="hidden" id="expenseId"><label>Название расхода</label><input id="expenseTitle" placeholder="Например, закупка материалов"><div class="form-grid"><div><label>Сумма (BYN)</label><input id="expenseAmount" type="number" min="0.01" step="0.01"></div><div><label>Дата</label><input id="expenseDate" type="date"></div></div><label>Категория</label><select id="expenseCategory"><option>Материалы</option><option>Аренда</option><option>Реклама</option><option>Обучение</option><option>Оборудование</option><option>Прочее</option></select><label>Комментарий</label><textarea id="expenseNotes"></textarea><button class="btn" onclick="saveExpense()">Сохранить расход</button><button class="btn btn-light" onclick="clearExpenseForm()">Очистить</button><div id="expenseMessage" class="message hidden"></div></div>
+<div class="card"><h2>История расходов</h2><div id="expensesList"></div></div><div class="card"><h2>Доходы от записей</h2><p class="muted">В доходы включаются записи со статусом «Состоялась».</p><div id="incomeList"></div></div></section>
+<section id="page-settings" class="page hidden"><h1>Настройки</h1><div class="card"><h2>Рабочий кабинет</h2><label>Название кабинета</label><input id="settingBusinessName" placeholder="Мой кабинет"><label>Имя мастера</label><input id="settingMasterName" placeholder="Ваше имя"><label>Телефон для связи</label><input id="settingPhone" placeholder="Номер телефона"><p class="muted">Валюта приложения: BYN</p><button class="btn" onclick="saveSettings()">Сохранить настройки</button><div id="settingsMessage" class="message hidden"></div></div></section>
 </main>
 </div>
 
@@ -248,43 +149,57 @@ select{min-height:43px}
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const SUPABASE_URL = 'https://qgcmhbqmtpdwzhsnntqr.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_9rmfeMAEFV4l2SJxbP8MxQ_GE5Jxvw6';
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
+const STORAGE_KEY = 'klient_pro_supabase_publishable_key';
+let supabase = null;
+let authSubscription = null;
+function initSupabase(key) {
+  if (!key || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key.trim())) {
+    supabase = null;
+    return false;
+  }
+  if (authSubscription) { authSubscription.unsubscribe(); authSubscription = null; }
+  supabase = createClient(SUPABASE_URL, key.trim(), {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  authSubscription = supabase.auth.onAuthStateChange((_event, session) => updateScreen(session?.user || null)).data.subscription;
+  return true;
+}
+window.saveSupabaseKey = async function() {
+  const key = $('supabaseKeyInput').value.trim();
+  if (!initSupabase(key)) {
+    showMessage('authMessage', 'Ключ не распознан. Нужен именно Publishable key, который начинается с sb_publishable_.', true);
+    return;
+  }
+  localStorage.setItem(STORAGE_KEY, key);
+  try {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    updateScreen(data.session?.user || null);
+    showMessage('authMessage', 'Подключение к Supabase сохранено. Теперь войдите по email и паролю.');
+  } catch (e) {
+    showMessage('authMessage', 'Ключ сохранён, но Supabase вернул ошибку: ' + (e.message || e), true);
+  }
+};
+const savedKey = localStorage.getItem(STORAGE_KEY) || '';
+if (savedKey) { $('supabaseKeyInput').value = savedKey; initSupabase(savedKey); }
 let currentUser = null;
 const $ = id => document.getElementById(id);
+function escapeHtml(value){return String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));}
 
-function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, ch => ({
-    '&':'&amp;',
-    '<':'&lt;',
-    '>':'&gt;',
-    '"':'&quot;',
-    "'":'&#39;'
-  }[ch]));
-}
-
-function showMessage(id,text,isError=false) {
-  const el=$(id);
-  el.textContent=text;
-  el.classList.remove('hidden','error');
+function showMessage(id,text,isError=false){
+  const el=$(id);el.textContent=text;el.classList.remove('hidden','error');
   if(isError)el.classList.add('error');
 }
+function hideMessage(id){$(id).classList.add('hidden');}
 
-function hideMessage(id) {
-  $(id).classList.add('hidden');
-}
-
-/* ПЕРЕКЛЮЧЕНИЕ РАЗДЕЛОВ */
-
-window.showPage = function(page,button) {
+/* Переключение разделов объявлено ДО ожидания ответа Supabase.
+   Поэтому кнопки меню не зависят от скорости проверки авторизации. */
+window.showPage = function(page,button){
   document.querySelectorAll('.page').forEach(el=>el.classList.add('hidden'));
   const target=$('page-'+page);
   if(target)target.classList.remove('hidden');
-
   document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('active'));
   if(button)button.classList.add('active');
-
   if(page==='clients' && currentUser)window.loadClients();
   if(page==='services' && currentUser)window.loadServices();
   if(page==='appointments' && currentUser)window.loadAppointments();
@@ -292,296 +207,185 @@ window.showPage = function(page,button) {
   if(page==='settings' && currentUser)loadSettings();
 };
 
-/* АВТОРИЗАЦИЯ */
-
-window.signIn=async function() {
-  const email=$('email').value.trim();
-  const password=$('password').value;
-
-  if(!email||!password) {
-    showMessage('authMessage','Введите email и пароль.',true);
-    return;
-  }
-
-  try {
-    const {error}=await supabase.auth.signInWithPassword({email,password});
-    if(error)showMessage('authMessage',error.message,true);
-  } catch(e) {
-    showMessage('authMessage','Не удалось выполнить вход: '+(e.message||e),true);
-  }
+window.signIn=async function(){
+ if(!supabase){showMessage('authMessage','Сначала подключите Supabase: вставьте Publishable key и нажмите «Сохранить подключение».',true);return;}
+ const email=$('email').value.trim(),password=$('password').value;
+ if(!email||!password){showMessage('authMessage','Введите email и пароль.',true);return;}
+ try{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)showMessage('authMessage',error.message,true);}
+ catch(e){showMessage('authMessage','Не удалось выполнить вход: '+(e.message||e),true);}
 };
-
-window.signUp=async function() {
-  const email=$('email').value.trim();
-  const password=$('password').value;
-
-  if(!email||!password) {
-    showMessage('authMessage','Введите email и пароль.',true);
-    return;
-  }
-
-  if(password.length<6) {
-    showMessage('authMessage','Пароль должен содержать минимум 6 символов.',true);
-    return;
-  }
-
-  try {
-    const {data,error}=await supabase.auth.signUp({email,password});
-
-    if(error) {
-      showMessage('authMessage',error.message,true);
-      return;
-    }
-
-    if(data.session) {
-      showMessage('authMessage','Регистрация успешна. Кабинет открывается.');
-    } else {
-      showMessage(
-        'authMessage',
-        'Аккаунт создан, но Supabase пока не выдал сессию. Для входа требуется подтверждение email. Если письмо не приходит, регистрация не сможет открыть кабинет до исправления настройки подтверждения или доставки писем.',
-        true
-      );
-    }
-  } catch(e) {
-    showMessage('authMessage','Ошибка регистрации: '+(e.message||e),true);
-  }
+window.signUp=async function(){
+ if(!supabase){showMessage('authMessage','Сначала подключите Supabase: вставьте Publishable key и нажмите «Сохранить подключение».',true);return;}
+ const email=$('email').value.trim(),password=$('password').value;
+ if(!email||!password){showMessage('authMessage','Введите email и пароль.',true);return;}
+ if(password.length<6){showMessage('authMessage','Пароль должен содержать минимум 6 символов.',true);return;}
+ try{const {data,error}=await supabase.auth.signUp({email,password});if(error){showMessage('authMessage',error.message,true);return;}if(data.session){showMessage('authMessage','Регистрация успешна. Кабинет открывается.');}else{showMessage('authMessage','Аккаунт создан, но Supabase пока не выдал сессию. Для входа требуется подтверждение email. Если письмо не приходит, регистрация не сможет открыть кабинет до исправления настройки подтверждения или доставки писем.',true);}}
+ catch(e){showMessage('authMessage','Ошибка регистрации: '+(e.message||e),true);}
 };
+window.signOut=async function(){if(supabase)await supabase.auth.signOut();};
 
-window.signOut=async function() {
-  await supabase.auth.signOut();
-};
-
-function updateScreen(user) {
+function updateScreen(user){
   currentUser=user;
   $('auth').classList.toggle('hidden',!!user);
   $('app').classList.toggle('hidden',!user);
-
-  if(user) {
-    window.loadClients();
-    window.loadServices();
-    window.loadAppointments();
-    window.loadFinance();
-    loadSettings();
-  }
+  if(user){window.loadClients();window.loadServices();window.loadAppointments();window.loadFinance();loadSettings();}
 }
 
-/* КЛИЕНТЫ */
-
-window.clearClientForm=function() {
-  $('clientId').value='';
-  $('firstName').value='';
-  $('lastName').value='';
-  $('phone').value='';
-  $('notes').value='';
-  $('clientFormTitle').textContent='Добавить клиента';
-  hideMessage('clientMessage');
+window.clearClientForm=function(){
+  $('clientId').value='';$('firstName').value='';$('lastName').value='';
+  $('phone').value='';$('notes').value='';
+  $('clientFormTitle').textContent='Добавить клиента';hideMessage('clientMessage');
 };
-
-window.saveClient=async function() {
+window.saveClient=async function(){
   if(!currentUser)return;
-
-  const first_name=$('firstName').value.trim();
-  const last_name=$('lastName').value.trim();
-  const phone=$('phone').value.trim();
-  const notes=$('notes').value.trim();
-  const id=$('clientId').value;
-
-  if(!first_name) {
-    showMessage('clientMessage','Укажите имя клиента.',true);
-    return;
-  }
-
-  const record={
-    first_name,
-    last_name,
-    phone,
-    notes,
-    user_id:currentUser.id
-  };
-
+  const first_name=$('firstName').value.trim(),last_name=$('lastName').value.trim();
+  const phone=$('phone').value.trim(),notes=$('notes').value.trim(),id=$('clientId').value;
+  if(!first_name){showMessage('clientMessage','Укажите имя клиента.',true);return;}
+  const record={first_name,last_name,phone,notes,user_id:currentUser.id};
   let result;
-
-  if(id) {
-    result=await supabase.from('clients')
-      .update(record)
-      .eq('id',id)
-      .eq('user_id',currentUser.id);
-  } else {
-    result=await supabase.from('clients').insert(record);
-  }
-
-  if(result.error) {
-    showMessage('clientMessage','Ошибка сохранения: '+result.error.message,true);
-    return;
-  }
-
-  window.clearClientForm();
-  showMessage('clientMessage','Клиент сохранён.');
-  await window.loadClients();
+  if(id)result=await supabase.from('clients').update(record).eq('id',id).eq('user_id',currentUser.id);
+  else result=await supabase.from('clients').insert(record);
+  if(result.error){showMessage('clientMessage','Ошибка сохранения: '+result.error.message,true);return;}
+  window.clearClientForm();showMessage('clientMessage','Клиент сохранён.');await window.loadClients();
 };
-
-window.loadClients=async function() {
+window.loadClients=async function(){
   if(!currentUser)return;
-
-  const {data,error}=await supabase.from('clients')
-    .select('*')
-    .order('created_at',{ascending:false});
-
-  if(error) {
-    $('clientsList').textContent='Ошибка загрузки: '+error.message;
-    return;
-  }
-
+  const {data,error}=await supabase.from('clients').select('*').order('created_at',{ascending:false});
+  if(error){$('clientsList').textContent='Ошибка загрузки: '+error.message;return;}
   $('homeClients').textContent=data.length;
-
-  if(!data.length) {
-    $('clientsList').innerHTML='<p class="muted">Пока клиентов нет.</p>';
-    return;
-  }
-
+  if(!data.length){$('clientsList').innerHTML='<p class="muted">Пока клиентов нет.</p>';return;}
   $('clientsList').innerHTML='';
-
   data.forEach(client=>{
-    const item=document.createElement('div');
-    item.className='item';
-
-    const title=document.createElement('div');
-    title.className='item-title';
+    const item=document.createElement('div');item.className='item';
+    const title=document.createElement('div');title.className='item-title';
     title.textContent=[client.first_name,client.last_name].filter(Boolean).join(' ');
-
-    const info=document.createElement('div');
-    info.className='item-info';
-    info.textContent='Телефон: '+(client.phone||'не указан')+
-      '\nЗаметки: '+(client.notes||'нет');
-
-    const actions=document.createElement('div');
-    actions.className='actions';
-
-    const edit=document.createElement('button');
-    edit.className='btn btn-light btn-small';
-    edit.textContent='Изменить';
+    const info=document.createElement('div');info.className='item-info';
+    info.textContent='Телефон: '+(client.phone||'не указан')+'\nЗаметки: '+(client.notes||'нет');
+    const actions=document.createElement('div');actions.className='actions';
+    const edit=document.createElement('button');edit.className='btn btn-light btn-small';edit.textContent='Изменить';
     edit.onclick=()=>editClient(client);
-
-    const del=document.createElement('button');
-    del.className='btn btn-danger btn-small';
-    del.textContent='Удалить';
+    const del=document.createElement('button');del.className='btn btn-danger btn-small';del.textContent='Удалить';
     del.onclick=()=>deleteClient(client.id);
-
-    actions.append(edit,del);
-    item.append(title,info,actions);
-    $('clientsList').append(item);
+    actions.append(edit,del);item.append(title,info,actions);$('clientsList').append(item);
   });
 };
-
-function editClient(client) {
-  $('clientId').value=client.id;
-  $('firstName').value=client.first_name||'';
-  $('lastName').value=client.last_name||'';
-  $('phone').value=client.phone||'';
-  $('notes').value=client.notes||'';
-  $('clientFormTitle').textContent='Редактировать клиента';
+function editClient(client){
+  $('clientId').value=client.id;$('firstName').value=client.first_name||'';
+  $('lastName').value=client.last_name||'';$('phone').value=client.phone||'';
+  $('notes').value=client.notes||'';$('clientFormTitle').textContent='Редактировать клиента';
   window.scrollTo({top:0,behavior:'smooth'});
 }
-
-async function deleteClient(id) {
+async function deleteClient(id){
   if(!confirm('Удалить этого клиента?'))return;
-
-  const {error}=await supabase.from('clients')
-    .delete()
-    .eq('id',id)
-    .eq('user_id',currentUser.id);
-
-  if(error) {
-    alert('Ошибка удаления: '+error.message);
-    return;
-  }
-
+  const {error}=await supabase.from('clients').delete().eq('id',id).eq('user_id',currentUser.id);
+  if(error){alert('Ошибка удаления: '+error.message);return;}
   window.loadClients();
 }
-
-/* УСЛУГИ И ЦЕНЫ */
-
-window.clearServiceForm=function() {
-  $('serviceId').value='';
-  $('serviceName').value='';
-  $('servicePrice').value='';
-  $('serviceDuration').value='';
-  $('serviceInterval').value='';
-  $('serviceFormTitle').textContent='Добавить услугу';
-  hideMessage('serviceMessage');
+  window.clearServiceForm=function(){
+  $('serviceId').value='';$('serviceName').value='';$('servicePrice').value='';
+  $('serviceDuration').value='';$('serviceInterval').value='';
+  $('serviceFormTitle').textContent='Добавить услугу';hideMessage('serviceMessage');
 };
-
-window.saveService=async function() {
+window.saveService=async function(){
   if(!currentUser)return;
-
-  const name=$('serviceName').value.trim();
-  const price=$('servicePrice').value;
-  const duration=$('serviceDuration').value;
-  const interval=$('serviceInterval').value;
-  const id=$('serviceId').value;
-
-  if(!name||price===''||duration==='') {
-    showMessage('serviceMessage','Заполните название, стоимость и продолжительность.',true);
-    return;
+  const name=$('serviceName').value.trim(),price=$('servicePrice').value;
+  const duration=$('serviceDuration').value,interval=$('serviceInterval').value,id=$('serviceId').value;
+  if(!name||price===''||duration===''){showMessage('serviceMessage','Заполните название, стоимость и продолжительность.',true);return;}
+  if(Number(price)<0||Number(duration)<1||(interval!==''&&Number(interval)<0)){
+    showMessage('serviceMessage','Проверьте введённые значения.',true);return;
   }
-
-  if(Number(price)<0||Number(duration)<1||(interval!==''&&Number(interval)<0)) {
-    showMessage('serviceMessage','Проверьте введённые значения.',true);
-    return;
-  }
-
-  const record={
-    name,
-    price:Number(price),
-    duration_minutes:Number(duration),
-    repeat_interval_days:interval===''?null:Number(interval),
-    user_id:currentUser.id
-  };
-
+  const record={name,price:Number(price),duration_minutes:Number(duration),
+    repeat_interval_days:interval===''?null:Number(interval),user_id:currentUser.id};
   let result;
-
-  if(id) {
-    result=await supabase.from('services')
-      .update(record)
-      .eq('id',id)
-      .eq('user_id',currentUser.id);
-  } else {
-    result=await supabase.from('services').insert(record);
-  }
-
-  if(result.error) {
-    showMessage('serviceMessage','Ошибка сохранения: '+result.error.message,true);
-    return;
-  }
-
-  window.clearServiceForm();
-  showMessage('serviceMessage','Услуга сохранена.');
-  await window.loadServices();
+  if(id)result=await supabase.from('services').update(record).eq('id',id).eq('user_id',currentUser.id);
+  else result=await supabase.from('services').insert(record);
+  if(result.error){showMessage('serviceMessage','Ошибка сохранения: '+result.error.message,true);return;}
+  window.clearServiceForm();showMessage('serviceMessage','Услуга сохранена.');await window.loadServices();
 };
-
-window.loadServices=async function() {
+window.loadServices=async function(){
   if(!currentUser)return;
-
-  const {data,error}=await supabase.from('services')
-    .select('*')
-    .order('created_at',{ascending:false});
-
-  if(error) {
-    $('servicesList').textContent='Ошибка загрузки: '+error.message;
-    return;
-  }
-
+  const {data,error}=await supabase.from('services').select('*').order('created_at',{ascending:false});
+  if(error){$('servicesList').textContent='Ошибка загрузки: '+error.message;return;}
   $('homeServices').textContent=data.length;
-
-  if(!data.length) {
-    $('servicesList').innerHTML='<p class="muted">Пока услуг нет.</p>';
-    return;
-  }
-
+  if(!data.length){$('servicesList').innerHTML='<p class="muted">Пока услуг нет.</p>';return;}
   $('servicesList').innerHTML='';
-
   data.forEach(service=>{
-    const item=document.createElement('div');
-    item.className='item';
+    const item=document.createElement('div');item.className='item';
+    const title=document.createElement('div');title.className='item-title';title.textContent=service.name;
+    const interval=service.repeat_interval_days?service.repeat_interval_days+' дней':'не задан';
+    const info=document.createElement('div');info.className='item-info';
+    info.textContent='Стоимость: '+Number(service.price).toFixed(2)+' BYN\nПродолжительность: '+service.duration_minutes+' мин.\nПовторная запись: '+interval;
+    const actions=document.createElement('div');actions.className='actions';
+    const edit=document.createElement('button');edit.className='btn btn-light btn-small';edit.textContent='Изменить';edit.onclick=()=>editService(service);
+    const del=document.createElement('button');del.className='btn btn-danger btn-small';del.textContent='Удалить';del.onclick=()=>deleteService(service.id);
+    actions.append(edit,del);item.append(title,info,actions);$('servicesList').append(item);
+  });
+};
+function editService(service){
+  $('serviceId').value=service.id;$('serviceName').value=service.name||'';
+  $('servicePrice').value=service.price;$('serviceDuration').value=service.duration_minutes;
+  $('serviceInterval').value=service.repeat_interval_days??'';
+  $('serviceFormTitle').textContent='Редактировать услугу';window.scrollTo({top:0,behavior:'smooth'});
+}
+async function deleteService(id){
+  if(!confirm('Удалить эту услугу?'))return;
+  const {error}=await supabase.from('services').delete().eq('id',id).eq('user_id',currentUser.id);
+  if(error){alert('Ошибка удаления: '+error.message);return;}
+  window.loadServices();
+}
 
-    const title=document.createElement('
+
+/* ================= ЗАПИСИ ================= */
+let clientsCache=[],servicesCache=[],appointmentsCache=[],expensesCache=[];
+const today=()=>new Date().toISOString().slice(0,10);$('expenseDate').value=today();$('appointmentDate').value=today();
+function safeText(v){return v==null?'':String(v)}
+function clientLabel(c){return [c.first_name,c.last_name].filter(Boolean).join(' ')||'Клиент'}
+window.loadAppointments=async function(){
+ if(!currentUser)return;
+ const [cr,sr,ar]=await Promise.all([
+  supabase.from('clients').select('*').order('created_at',{ascending:false}),
+  supabase.from('services').select('*').order('created_at',{ascending:false}),
+  supabase.from('appointments').select('*').order('appointment_date',{ascending:false}).order('appointment_time',{ascending:false})
+ ]);
+ if(cr.error||sr.error||ar.error){$('appointmentsList').textContent='Не удалось загрузить записи: '+(ar.error?.message||cr.error?.message||sr.error?.message);return;}
+ clientsCache=cr.data||[];servicesCache=sr.data||[];appointmentsCache=ar.data||[];
+ $('appointmentClient').innerHTML='<option value="">Выберите клиента</option>'+clientsCache.map(c=>`<option value="${c.id}">${escapeHtml(clientLabel(c))}</option>`).join('');
+ $('appointmentService').innerHTML='<option value="">Выберите услугу</option>'+servicesCache.map(v=>`<option value="${v.id}">${escapeHtml(v.name)}</option>`).join('');
+ $('homeClients').textContent=clientsCache.length;$('homeServices').textContent=servicesCache.length;
+ const list=$('appointmentsList');list.innerHTML='';
+ if(!appointmentsCache.length){list.innerHTML='<p class="muted">Записей пока нет.</p>';return;}
+ appointmentsCache.forEach(a=>{const c=clientsCache.find(x=>String(x.id)===String(a.client_id));const v=servicesCache.find(x=>String(x.id)===String(a.service_id));const el=document.createElement('div');el.className='item';const t=document.createElement('div');t.className='item-title';t.textContent=(c?clientLabel(c):'Клиент')+' — '+(v?.name||'Услуга');const info=document.createElement('div');info.className='item-info';info.textContent=`${a.appointment_date||''} ${safeText(a.appointment_time)}\n${Number(a.price||0).toFixed(2)} BYN · ${a.duration_minutes||0} мин.`;const badge=document.createElement('span');badge.className='badge';badge.textContent=a.status||'Ожидает';const actions=document.createElement('div');actions.className='actions';const edit=document.createElement('button');edit.className='btn btn-light btn-small';edit.textContent='Изменить';edit.onclick=()=>editAppointment(a);const del=document.createElement('button');del.className='btn btn-danger btn-small';del.textContent='Удалить';del.onclick=()=>deleteAppointment(a.id);actions.append(edit,del);el.append(t,info,badge,actions);list.append(el);});
+};
+window.clearAppointmentForm=function(){['appointmentId','appointmentClient','appointmentService','appointmentDate','appointmentTime','appointmentDuration','appointmentPrice'].forEach(id=>$(id).value='');$('appointmentStatus').value='Ожидает';$('appointmentFormTitle').textContent='Новая запись';hideMessage('appointmentMessage');};
+$('appointmentService').addEventListener('change',()=>{const v=servicesCache.find(x=>String(x.id)===$('appointmentService').value);if(v){$('appointmentDuration').value=v.duration_minutes||'';$('appointmentPrice').value=v.price||'';}});
+window.saveAppointment=async function(){if(!currentUser)return;const client_id=$('appointmentClient').value,service_id=$('appointmentService').value,appointment_date=$('appointmentDate').value,appointment_time=$('appointmentTime').value,duration_minutes=Number($('appointmentDuration').value),price=Number($('appointmentPrice').value),status=$('appointmentStatus').value,id=$('appointmentId').value;if(!client_id||!service_id||!appointment_date||!appointment_time||!duration_minutes||$('appointmentPrice').value===''){showMessage('appointmentMessage','Заполните клиента, услугу, дату, время, длительность и стоимость.',true);return;}const record={client_id,service_id,appointment_date,appointment_time,duration_minutes,price,status,user_id:currentUser.id};const q=id?supabase.from('appointments').update(record).eq('id',id).eq('user_id',currentUser.id):supabase.from('appointments').insert(record);const {error}=await q;if(error){showMessage('appointmentMessage','Ошибка сохранения записи: '+error.message,true);return;}clearAppointmentForm();showMessage('appointmentMessage','Запись сохранена.');await loadAppointments();await loadFinance();};
+function editAppointment(a){$('appointmentId').value=a.id;$('appointmentClient').value=a.client_id;$('appointmentService').value=a.service_id;$('appointmentDate').value=a.appointment_date||'';$('appointmentTime').value=(a.appointment_time||'').slice(0,5);$('appointmentDuration').value=a.duration_minutes||'';$('appointmentPrice').value=a.price??'';$('appointmentStatus').value=a.status||'Ожидает';$('appointmentFormTitle').textContent='Изменить запись';window.scrollTo({top:0,behavior:'smooth'});}
+async function deleteAppointment(id){if(!confirm('Удалить запись?'))return;const {error}=await supabase.from('appointments').delete().eq('id',id).eq('user_id',currentUser.id);if(error){alert('Ошибка удаления: '+error.message);return;}await loadAppointments();await loadFinance();}
+/* ================= ФИНАНСЫ ================= */
+window.clearExpenseForm=function(){['expenseId','expenseTitle','expenseAmount','expenseNotes'].forEach(id=>$(id).value='');$('expenseDate').value=today();$('expenseCategory').value='Материалы';hideMessage('expenseMessage');};
+window.loadFinance=async function(){if(!currentUser)return;const [er,ar]=await Promise.all([supabase.from('expenses').select('*').order('expense_date',{ascending:false}),supabase.from('appointments').select('*').eq('status','Состоялась').order('appointment_date',{ascending:false})]);if(er.error||ar.error){$('expensesList').textContent='Ошибка загрузки финансов: '+(er.error?.message||ar.error?.message);return;}expensesCache=er.data||[];const incomes=ar.data||[];const income=incomes.reduce((s,x)=>s+Number(x.price||0),0),expenses=expensesCache.reduce((s,x)=>s+Number(x.amount||0),0);$('financeIncome').textContent=income.toFixed(2)+' BYN';$('financeExpenses').textContent=expenses.toFixed(2)+' BYN';$('financeBalance').textContent=(income-expenses).toFixed(2)+' BYN';$('incomeList').innerHTML=incomes.length?incomes.map(x=>`<div class="item">${escapeHtml(x.appointment_date||'')} · ${Number(x.price||0).toFixed(2)} BYN</div>`).join(''):'<p class="muted">Подтверждённых доходов пока нет.</p>';const list=$('expensesList');list.innerHTML='';if(!expensesCache.length){list.innerHTML='<p class="muted">Расходов пока нет.</p>';return;}expensesCache.forEach(x=>{const el=document.createElement('div');el.className='item';const title=document.createElement('div');title.className='item-title';title.textContent=x.title||x.name||'Расход';const info=document.createElement('div');info.className='item-info';info.textContent=`${x.expense_date||''} · ${x.category||'Прочее'} · ${Number(x.amount||0).toFixed(2)} BYN\n${x.notes||''}`;const actions=document.createElement('div');actions.className='actions';const edit=document.createElement('button');edit.className='btn btn-light btn-small';edit.textContent='Изменить';edit.onclick=()=>editExpense(x);const del=document.createElement('button');del.className='btn btn-danger btn-small';del.textContent='Удалить';del.onclick=()=>deleteExpense(x.id);actions.append(edit,del);el.append(title,info,actions);list.append(el);});};
+window.saveExpense=async function(){if(!currentUser)return;const title=$('expenseTitle').value.trim(),amount=Number($('expenseAmount').value),expense_date=$('expenseDate').value,category=$('expenseCategory').value,notes=$('expenseNotes').value.trim(),id=$('expenseId').value;if(!title||!amount||amount<=0||!expense_date){showMessage('expenseMessage','Укажите название, сумму и дату расхода.',true);return;}const record={title,amount,expense_date,category,notes,user_id:currentUser.id};const q=id?supabase.from('expenses').update(record).eq('id',id).eq('user_id',currentUser.id):supabase.from('expenses').insert(record);const {error}=await q;if(error){showMessage('expenseMessage','Ошибка сохранения расхода: '+error.message,true);return;}clearExpenseForm();showMessage('expenseMessage','Расход сохранён.');await loadFinance();};
+function editExpense(x){$('expenseId').value=x.id;$('expenseTitle').value=x.title||x.name||'';$('expenseAmount').value=x.amount||'';$('expenseDate').value=x.expense_date||'';$('expenseCategory').value=x.category||'Прочее';$('expenseNotes').value=x.notes||'';window.scrollTo({top:0,behavior:'smooth'});}
+async function deleteExpense(id){if(!confirm('Удалить расход?'))return;const {error}=await supabase.from('expenses').delete().eq('id',id).eq('user_id',currentUser.id);if(error){alert('Ошибка удаления: '+error.message);return;}await loadFinance();}
+/* ================= НАСТРОЙКИ ================= */
+window.saveSettings=async function(){if(!currentUser)return;const record={user_id:currentUser.id,business_name:$('settingBusinessName').value.trim(),master_name:$('settingMasterName').value.trim(),phone:$('settingPhone').value.trim()};const {error}=await supabase.from('master_settings').upsert(record,{onConflict:'user_id'});if(error){showMessage('settingsMessage','Не удалось сохранить настройки: '+error.message,true);return;}showMessage('settingsMessage','Настройки сохранены.');};
+async function loadSettings(){const {data,error}=await supabase.from('master_settings').select('*').eq('user_id',currentUser.id).maybeSingle();if(error)return;if(data){$('settingBusinessName').value=data.business_name||'';$('settingMasterName').value=data.master_name||'';$('settingPhone').value=data.phone||'';}}
+
+/* Проверяем сессию только после загрузки сохранённого ключа. */
+if (supabase) {
+  try {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) showMessage('authMessage', 'Не удалось проверить вход: ' + error.message, true);
+    updateScreen(data.session?.user || null);
+  } catch (e) {
+    updateScreen(null);
+    showMessage('authMessage', 'Ошибка подключения к Supabase: ' + (e.message || e), true);
+  }
+} else {
+  updateScreen(null);
+  showMessage('authMessage', 'Для работы приложения сначала вставьте действующий Publishable key из настроек Supabase.', true);
+}
+</script>
+</body>
+</html>
+                                                                                  
