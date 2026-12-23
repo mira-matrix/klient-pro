@@ -2,325 +2,417 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f7fc">
 <title>КЛИЕНТ PRO — Твой личный помощник</title>
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: #f5f7fc;
-    color: #26334b;
-}
-
-.app {
-    max-width: 1200px;
-    margin: auto;
-    padding: 24px;
-}
-
-.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 30px;
-}
-
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.logo-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 15px;
-    background: #20365f;
-    color: #e8c77d;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 25px;
-    font-weight: bold;
-}
-
-.logo h1 {
-    font-size: 21px;
-    color: #20365f;
-    letter-spacing: 1px;
-}
-
-.logo p {
-    color: #8b95a8;
-    font-size: 12px;
-    margin-top: 4px;
-}
-
-.profile {
-    background: white;
-    padding: 11px 16px;
-    border-radius: 14px;
-    color: #52617b;
-    font-size: 13px;
-}
-
-.welcome {
-    margin-bottom: 25px;
-}
-
-.welcome h2 {
-    font-size: 27px;
-    color: #20365f;
-    margin-bottom: 8px;
-}
-
-.welcome p {
-    color: #8b95a8;
-    font-size: 14px;
-}
-
-.section-title {
-    font-size: 17px;
-    color: #20365f;
-    margin: 25px 0 15px;
-}
-
-.stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 15px;
-}
-
-.card {
-    background: white;
-    border-radius: 18px;
-    padding: 20px;
-    box-shadow: 0 4px 18px rgba(40, 57, 91, 0.04);
-}
-
-.card-label {
-    color: #8994a8;
-    font-size: 13px;
-    margin-bottom: 14px;
-}
-
-.card-value {
-    font-size: 27px;
-    font-weight: bold;
-    color: #20365f;
-}
-
-.card-note {
-    font-size: 12px;
-    color: #a0a9b8;
-    margin-top: 8px;
-}
-
-.schedule {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-}
-
-.appointment {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.time {
-    background: #edf1fa;
-    color: #20365f;
-    padding: 12px;
-    border-radius: 12px;
-    font-weight: bold;
-    font-size: 14px;
-}
-
-.appointment h3 {
-    font-size: 15px;
-    margin-bottom: 5px;
-}
-
-.appointment p {
-    font-size: 12px;
-    color: #8994a8;
-}
-
-.empty {
-    color: #a0a9b8;
-    font-size: 14px;
-    padding: 12px 0;
-}
-
-.actions {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-}
-
-.action {
-    background: white;
-    border: 1px solid #e8edf5;
-    border-radius: 15px;
-    padding: 17px 10px;
-    text-align: center;
-    cursor: pointer;
-    color: #20365f;
-    font-size: 13px;
-}
-
-.action span {
-    display: block;
-    font-size: 24px;
-    margin-bottom: 9px;
-}
-
-.action:hover {
-    background: #edf1fa;
-}
-
-.bottom-note {
-    text-align: center;
-    color: #a0a9b8;
-    font-size: 11px;
-    margin-top: 35px;
-    padding-bottom: 20px;
-}
-
-@media (max-width: 700px) {
-    .app {
-        padding: 17px;
-    }
-
-    .stats {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .schedule {
-        grid-template-columns: 1fr;
-    }
-
-    .actions {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .welcome h2 {
-        font-size: 23px;
-    }
-
-    .profile {
-        display: none;
-    }
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fc;color:#26334b;font-family:Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.container{max-width:1000px;margin:auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{background:#20365f;color:#e8c77d;border-radius:14px;width:48px;height:48px;display:grid;place-items:center;font-size:25px;font-weight:bold}
+h1{font-size:20px;color:#20365f;margin:0}
+.subtitle{font-size:12px;color:#8994a8;margin-top:4px}
+.card{background:white;border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 4px 18px #28395b08}
+h2{color:#20365f;font-size:22px;margin-top:0}
+h3{color:#20365f;font-size:17px}
+input,textarea{width:100%;padding:13px;border:1px solid #e1e6ef;border-radius:11px;margin:6px 0 13px;background:#fff}
+textarea{min-height:80px;resize:vertical}
+label{font-size:13px;color:#64718a}
+.btn{border:0;border-radius:11px;padding:13px 18px;background:#20365f;color:white;font-weight:bold}
+.btn.secondary{background:#edf1fa;color:#20365f}
+.btn.danger{background:#fff0f0;color:#a33}
+.btn.small{padding:8px 11px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.hidden{display:none!important}
+.message{padding:12px;border-radius:10px;background:#edf1fa;color:#20365f;font-size:13px;margin:12px 0}
+.error{background:#fff0f0;color:#a33}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:#f5f7fc;border-radius:13px;padding:16px}
+.stat small{color:#8994a8}
+.stat strong{display:block;font-size:25px;color:#20365f;margin-top:8px}
+.client{border:1px solid #edf0f5;padding:15px;border-radius:13px;margin:10px 0}
+.client-name{font-weight:bold;color:#20365f;font-size:16px;margin-bottom:7px}
+.client-info{font-size:13px;color:#758198;margin:5px 0}
+.top-actions{display:flex;gap:8px;align-items:center}
+@media(max-width:600px){
+.container{padding:14px}
+.grid{grid-template-columns:1fr 1fr}
+header{align-items:flex-start}
+h1{font-size:17px}
 }
 </style>
 </head>
 
 <body>
-<div class="app">
+<div class="container">
 
-    <header class="header">
-        <div class="logo">
-            <div class="logo-icon">К</div>
-            <div>
-                <h1>КЛИЕНТ PRO</h1>
-                <p>Твой личный помощник</p>
-            </div>
-        </div>
-
-        <div class="profile">Личный кабинет мастера</div>
-    </header>
-
-    <section class="welcome">
-        <h2>Добро пожаловать!</h2>
-        <p>Всё самое важное для работы — в одном месте.</p>
-    </section>
-
-    <h3 class="section-title">Мои показатели</h3>
-
-    <section class="stats">
-        <div class="card">
-            <div class="card-label">Клиенты</div>
-            <div class="card-value">0</div>
-            <div class="card-note">В вашей базе</div>
-        </div>
-
-        <div class="card">
-            <div class="card-label">Доходы за месяц</div>
-            <div class="card-value">0 BYN</div>
-            <div class="card-note">По состоявшимся записям</div>
-        </div>
-
-        <div class="card">
-            <div class="card-label">Расходы за месяц</div>
-            <div class="card-value">0 BYN</div>
-            <div class="card-note">Ваши расходы</div>
-        </div>
-
-        <div class="card">
-            <div class="card-label">Баланс за месяц</div>
-            <div class="card-value">0 BYN</div>
-            <div class="card-note">Доходы минус расходы</div>
-        </div>
-    </section>
-
-    <h3 class="section-title">Записи на сегодня</h3>
-
-    <section class="schedule">
-        <div class="card">
-            <div class="card-label">Ближайшая запись</div>
-            <p class="empty">Пока записей нет</p>
-        </div>
-
-        <div class="card">
-            <div class="card-label">Всего сегодня</div>
-            <div class="card-value">0</div>
-            <div class="card-note">Запланированных посещений</div>
-        </div>
-    </section>
-
-    <h3 class="section-title">Быстрые действия</h3>
-
-    <section class="actions">
-        <button class="action" onclick="showMessage()">
-            <span>＋</span>
-            Добавить клиента
-        </button>
-
-        <button class="action" onclick="showMessage()">
-            <span>▣</span>
-            Создать запись
-        </button>
-
-        <button class="action" onclick="showMessage()">
-            <span>◇</span>
-            Добавить услугу
-        </button>
-
-        <button class="action" onclick="showMessage()">
-            <span>−</span>
-            Добавить расход
-        </button>
-    </section>
-
-    <div class="bottom-note">
-        КЛИЕНТ PRO · Твой личный помощник
+<header>
+  <div class="logo">
+    <div class="logo-icon">К</div>
+    <div>
+      <h1>КЛИЕНТ PRO</h1>
+      <div class="subtitle">Твой личный помощник</div>
     </div>
+  </div>
+  <button id="logout" class="btn secondary small hidden">Выйти</button>
+</header>
+
+<section id="auth" class="card">
+  <h2>Добро пожаловать!</h2>
+  <p class="subtitle">Войдите или создайте аккаунт мастера.</p>
+
+  <div id="authMessage"></div>
+
+  <label>Электронная почта</label>
+  <input id="email" type="email" placeholder="name@example.com">
+
+  <label>Пароль</label>
+  <input id="password" type="password" placeholder="Не менее 6 символов">
+
+  <div class="actions">
+    <button id="login" class="btn">Войти</button>
+    <button id="register" class="btn secondary">Регистрация</button>
+  </div>
+</section>
+
+<section id="app" class="hidden">
+
+  <div class="card">
+    <h2>Добро пожаловать!</h2>
+    <p id="userEmail" class="subtitle"></p>
+    <p>Ваш личный помощник для работы с клиентами.</p>
+  </div>
+
+  <div class="grid">
+    <div class="card stat">
+      <small>Клиенты</small>
+      <strong id="clientCount">0</strong>
+    </div>
+    <div class="card stat">
+      <small>Доходы за месяц</small>
+      <strong>0 BYN</strong>
+    </div>
+    <div class="card stat">
+      <small>Расходы за месяц</small>
+      <strong>0 BYN</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Добавить клиента</h3>
+
+    <label>Имя</label>
+    <input id="firstName" placeholder="Имя клиента">
+
+    <label>Фамилия</label>
+    <input id="lastName" placeholder="Фамилия клиента">
+
+    <label>Телефон</label>
+    <input id="phone" type="tel" placeholder="+375">
+
+    <label>Заметки</label>
+    <textarea id="notes" placeholder="Заметки мастера"></textarea>
+
+    <div class="actions">
+      <button id="saveClient" class="btn">Сохранить клиента</button>
+      <button id="cancelEdit" class="btn secondary hidden">Отмена</button>
+    </div>
+
+    <div id="clientMessage"></div>
+  </div>
+
+  <div class="card">
+    <h3>Мои клиенты</h3>
+    <input id="search" placeholder="Поиск по имени или телефону">
+    <div id="clientsList">Загрузка...</div>
+  </div>
+
+</section>
 
 </div>
 
-<script>
-function showMessage() {
-    alert("Этот раздел мы подключим на следующем этапе.");
+<script type="module">
+import { createClient } from
+'https://esm.sh/@supabase/supabase-js@2';
+
+const SUPABASE_URL =
+'https://qgcmhbqmtpdwzhsnntqr.supabase.co';
+
+const SUPABASE_KEY =
+'sb_publishable_9rmfeMAEFV4l2SJxbP8MxQ_GE5Jxvw6';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let clients = [];
+let editingId = null;
+
+function message(id,text,error=false){
+  $(id).textContent=text;
+  $(id).className='message'+(error?' error':'');
 }
+
+function clearMessage(id){
+  $(id).textContent='';
+  $(id).className='';
+}
+
+function showAuth(){
+  $('auth').classList.remove('hidden');
+  $('app').classList.add('hidden');
+  $('logout').classList.add('hidden');
+}
+
+function showApp(user){
+  currentUser=user;
+  $('auth').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('logout').classList.remove('hidden');
+  $('userEmail').textContent=user.email;
+  loadClients();
+}
+
+async function login(){
+  clearMessage('authMessage');
+
+  const email=$('email').value.trim();
+  const password=$('password').value;
+
+  if(!email || !password){
+    message('authMessage','Заполните почту и пароль.',true);
+    return;
+  }
+
+  const {data,error}=await supabase.auth.signInWithPassword({
+    email,password
+  });
+
+  if(error){
+    message('authMessage',error.message,true);
+    return;
+  }
+
+  showApp(data.user);
+}
+
+async function register(){
+  clearMessage('authMessage');
+
+  const email=$('email').value.trim();
+  const password=$('password').value;
+
+  if(!email || !password){
+    message('authMessage','Заполните почту и пароль.',true);
+    return;
+  }
+
+  if(password.length<6){
+    message('authMessage','Пароль должен содержать минимум 6 символов.',true);
+    return;
+  }
+
+  const {data,error}=await supabase.auth.signUp({
+    email,password
+  });
+
+  if(error){
+    message('authMessage',error.message,true);
+    return;
+  }
+
+  if(data.session){
+    showApp(data.user);
+  }else{
+    message(
+      'authMessage',
+      'Регистрация почти завершена. Проверьте почту и подтвердите адрес, затем войдите.'
+    );
+  }
+}
+
+async function loadClients(){
+  $('clientsList').textContent='Загрузка...';
+
+  const {data,error}=await supabase
+    .from('clients')
+    .select('*')
+    .order('created_at',{ascending:false});
+
+  if(error){
+    $('clientsList').textContent='Не удалось загрузить клиентов: '+error.message;
+    return;
+  }
+
+  clients=data||[];
+  $('clientCount').textContent=clients.length;
+  renderClients();
+}
+
+function renderClients(){
+  const query=$('search').value.toLowerCase().trim();
+
+  const filtered=clients.filter(c=>
+    [c.first_name,c.last_name,c.phone]
+    .some(v=>(v||'').toLowerCase().includes(query))
+  );
+
+  const list=$('clientsList');
+  list.replaceChildren();
+
+  if(!filtered.length){
+    list.textContent=clients.length?'Ничего не найдено.':'Пока клиентов нет.';
+    return;
+  }
+
+  filtered.forEach(c=>{
+    const box=document.createElement('div');
+    box.className='client';
+
+    const name=document.createElement('div');
+    name.className='client-name';
+    name.textContent=[c.first_name,c.last_name].filter(Boolean).join(' ');
+
+    const phone=document.createElement('div');
+    phone.className='client-info';
+    phone.textContent='Телефон: '+(c.phone||'не указан');
+
+    const notes=document.createElement('div');
+    notes.className='client-info';
+    notes.textContent='Заметки: '+(c.notes||'нет');
+
+    const buttons=document.createElement('div');
+    buttons.className='actions';
+
+    const edit=document.createElement('button');
+    edit.className='btn secondary small';
+    edit.textContent='Изменить';
+    edit.onclick=()=>editClient(c);
+
+    const del=document.createElement('button');
+    del.className='btn danger small';
+    del.textContent='Удалить';
+    del.onclick=()=>deleteClient(c.id);
+
+    buttons.append(edit,del);
+    box.append(name,phone,notes,buttons);
+    list.append(box);
+  });
+}
+
+function resetForm(){
+  editingId=null;
+  $('firstName').value='';
+  $('lastName').value='';
+  $('phone').value='';
+  $('notes').value='';
+  $('saveClient').textContent='Сохранить клиента';
+  $('cancelEdit').classList.add('hidden');
+}
+
+function editClient(c){
+  editingId=c.id;
+  $('firstName').value=c.first_name||'';
+  $('lastName').value=c.last_name||'';
+  $('phone').value=c.phone||'';
+  $('notes').value=c.notes||'';
+  $('saveClient').textContent='Сохранить изменения';
+  $('cancelEdit').classList.remove('hidden');
+  $('firstName').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+async function saveClient(){
+  clearMessage('clientMessage');
+
+  const first_name=$('firstName').value.trim();
+  const last_name=$('lastName').value.trim();
+  const phone=$('phone').value.trim();
+  const notes=$('notes').value.trim();
+
+  if(!first_name){
+    message('clientMessage','Укажите имя клиента.',true);
+    return;
+  }
+
+  const button=$('saveClient');
+  button.disabled=true;
+
+  let result;
+
+  if(editingId){
+    result=await supabase
+      .from('clients')
+      .update({first_name,last_name,phone,notes})
+      .eq('id',editingId);
+  }else{
+    result=await supabase
+      .from('clients')
+      .insert({
+        user_id:currentUser.id,
+        first_name,last_name,phone,notes
+      });
+  }
+
+  button.disabled=false;
+
+  if(result.error){
+    message('clientMessage','Ошибка сохранения: '+result.error.message,true);
+    return;
+  }
+
+  resetForm();
+  message('clientMessage','Клиент успешно сохранён!');
+  await loadClients();
+}
+
+async function deleteClient(id){
+  if(!confirm('Удалить этого клиента?')) return;
+
+  const {error}=await supabase
+    .from('clients')
+    .delete()
+    .eq('id',id);
+
+  if(error){
+    message('clientMessage','Не удалось удалить: '+error.message,true);
+    return;
+  }
+
+  await loadClients();
+}
+
+$('login').addEventListener('click',login);
+$('register').addEventListener('click',register);
+$('saveClient').addEventListener('click',saveClient);
+$('cancelEdit').addEventListener('click',resetForm);
+$('search').addEventListener('input',renderClients);
+
+$('logout').addEventListener('click',async()=>{
+  await supabase.auth.signOut();
+  currentUser=null;
+  showAuth();
+});
+
+const {data:{session}}=await supabase.auth.getSession();
+
+if(session){
+  showApp(session.user);
+}else{
+  showAuth();
+}
+
+supabase.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'){
+    currentUser=null;
+    showAuth();
+  }
+});
 </script>
 
 </body>
