@@ -402,3 +402,587 @@ async function deleteService(id){
  if(error){alert('Ошибка удаления: '+error.message);return;}
  loadServices();
 }
+  /* ================= ЗАПИСИ ================= */
+
+let clientsCache = [];
+let servicesCache = [];
+let appointmentsCache = [];
+let expensesCache = [];
+
+function localDateTime(value) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return { date: '', time: '' };
+
+  const pad = n => String(n).padStart(2, '0');
+
+  return {
+    date: `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,
+    time: `${pad(d.getHours())}:${pad(d.getMinutes())}`
+  };
+}
+
+function clientLabel(c) {
+  return [c.first_name, c.last_name].filter(Boolean).join(' ') || 'Клиент';
+}
+
+function clearAppointmentForm() {
+  $('appointmentId').value = '';
+  $('appointmentClient').value = '';
+  $('appointmentService').value = '';
+  $('appointmentDate').value = today();
+  $('appointmentTime').value = '';
+  $('appointmentDuration').value = '';
+  $('appointmentPrice').value = '';
+  $('appointmentStatus').value = 'Ожидает';
+  $('appointmentFormTitle').textContent = 'Новая запись';
+  hideMessage('appointmentMessage');
+}
+window.clearAppointmentForm = clearAppointmentForm;
+
+$('appointmentService').addEventListener('change', () => {
+  const service = servicesCache.find(
+    s => String(s.id) === $('appointmentService').value
+  );
+
+  if (service) {
+    $('appointmentDuration').value = service.duration_minutes || '';
+    $('appointmentPrice').value = service.price || '';
+  }
+});
+
+async function loadAppointments() {
+  if (!currentUser) return;
+
+  const [cr, sr, ar] = await Promise.all([
+    supabase.from('clients')
+      .select('*')
+      .eq('user_id', currentUser.id)
+      .order('created_at', { ascending: false }),
+
+    supabase.from('services')
+      .select('*')
+      .eq('user_id', currentUser.id)
+      .order('created_at', { ascending: false }),
+
+    supabase.from('appointments')
+      .select('*')
+      .eq('user_id', currentUser.id)
+      .order('start_at', { ascending: false })
+  ]);
+
+  if (cr.error || sr.error || ar.error) {
+    $('appointmentsList').textContent =
+      'Не удалось загрузить записи: ' +
+      (ar.error?.message || cr.error?.message || sr.error?.message);
+    return;
+  }
+
+  clientsCache = cr.data || [];
+  servicesCache = sr.data || [];
+  appointmentsCache = ar.data || [];
+
+  $('appointmentClient').innerHTML =
+    '<option value="">Выберите клиента</option>' +
+    clientsCache.map(c =>
+      `<option value="${c.id}">${escapeHtml(clientLabel(c))}</option>`
+    ).join('');
+
+  $('appointmentService').innerHTML =
+    '<option value="">Выберите услугу</option>' +
+    servicesCache.map(s =>
+      `<option value="${s.id}">${escapeHtml(s.name)}</option>`
+    ).join('');
+
+  $('homeClients').textContent = clientsCache.length;
+  $('homeServices').textContent = servicesCache.length;
+
+  const list = $('appointmentsList');
+  list.innerHTML = '';
+
+  if (!appointmentsCache.length) {
+    list.innerHTML = '<p class="muted">Записей пока нет.</p>';
+    return;
+  }
+
+  appointmentsCache.forEach(a => {
+    const client = clientsCache.find(c => c.id === a.client_id);
+    const service = servicesCache.find(s => s.id === a.service_id);
+    const dt = localDateTime(a.start_at);
+
+    const el = document.createElement('div');
+    el.className = 'item';
+
+    const title = document.createElement('div');
+    title.className = 'item-title';
+    title.textContent =
+      clientLabel(client || {}) + ' — ' +
+      (service?.name || a.service_name || 'Услуга');
+
+    const info = document.createElement('div');
+    info.className = 'item-info';
+    info.textContent =
+      `${dt.date} ${dt.time}\n` +
+      `${money(a.price)} ${currency()} · ${a.duration_minutes} мин.`;
+
+    const badge = document.createElement('span');
+    badge.className = 'badge';
+    badge.textContent = a.status || 'Ожидает';
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+
+    const edit = document.createElement('button');
+    edit.className = 'btn btn-light btn-small';
+    edit.textContent = 'Изменить';
+    edit.onclick = () => editAppointment(a);
+
+    const del = document.createElement('button');
+    del.className = 'btn btn-danger btn-small';
+    del.textContent = 'Удалить';
+    del.onclick = () => deleteAppointment(a.id);
+
+    actions.append(edit, del);
+    el.append(title, info, badge, actions);
+    list.append(el);
+  });
+}
+window.loadAppointments = loadAppointments;
+
+async function saveAppointment() {
+  if (!currentUser) return;
+
+  const id = $('appointmentId').value;
+  const client_id = $('appointmentClient').value;
+  const service_id = $('appointmentService').value;
+  const date = $('appointmentDate').value;
+  const time = $('appointmentTime').value;
+  const duration_minutes = Number($('appointmentDuration').value);
+  const price = Number($('appointmentPrice').value);
+  const status = $('appointmentStatus').value;
+
+  if (!client_id || !service_id || !date || !time ||
+      !duration_minutes || $('appointmentPrice').value === '') {
+    showMessage(
+      'appointmentMessage',
+      'Заполните все поля записи.',
+      true
+    );
+    return;
+  }
+
+  const selectedService = servicesCache.find(
+    s => String(s.id) === String(service_id)
+  );
+
+  const start_at = new Date(`${date}T${time}`).toISOString();
+  const service_name = selectedService?.name || '';
+
+  const record = {
+    user_id: currentUser.id,
+    client_id,
+    service_id,
+    service_name,
+    start_at,
+    duration_minutes,
+    price,
+    status
+  };
+
+  let result;
+
+  if (id) {
+    result = await supabase.from('appointments')
+      .update(record)
+      .eq('id', id)
+      .eq('user_id', currentUser.id);
+  } else {
+    result = await supabase.from('appointments').insert(record);
+  }
+
+  if (result.error) {
+    showMessage(
+      'appointmentMessage',
+      'Ошибка сохранения: ' + result.error.message,
+      true
+    );
+    return;
+  }
+
+  clearAppointmentForm();
+  showMessage('appointmentMessage', 'Запись сохранена.');
+
+  await loadAppointments();
+  await loadFinance();
+}
+window.saveAppointment = saveAppointment;
+
+function editAppointment(a) {
+  const dt = localDateTime(a.start_at);
+
+  $('appointmentId').value = a.id;
+  $('appointmentClient').value = a.client_id;
+  $('appointmentService').value = a.service_id;
+  $('appointmentDate').value = dt.date;
+  $('appointmentTime').value = dt.time;
+  $('appointmentDuration').value = a.duration_minutes || '';
+  $('appointmentPrice').value = a.price ?? '';
+  $('appointmentStatus').value = a.status || 'Ожидает';
+
+  $('appointmentFormTitle').textContent = 'Изменить запись';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function deleteAppointment(id) {
+  if (!confirm('Удалить запись?')) return;
+
+  const { error } = await supabase.from('appointments')
+    .delete()
+    .eq('id', id)
+    .eq('user_id', currentUser.id);
+
+  if (error) {
+    alert('Ошибка удаления: ' + error.message);
+    return;
+  }
+
+  await loadAppointments();
+  await loadFinance();
+}
+
+
+/* ================= ФИНАНСЫ ================= */
+
+function clearExpenseForm() {
+  $('expenseId').value = '';
+  $('expenseTitle').value = '';
+  $('expenseAmount').value = '';
+  $('expenseDate').value = today();
+  $('expenseCategory').value = 'Материалы';
+  $('expenseNotes').value = '';
+
+  hideMessage('expenseMessage');
+}
+window.clearExpenseForm = clearExpenseForm;
+
+async function loadFinance() {
+  if (!currentUser) return;
+
+  const [er, ar] = await Promise.all([
+    supabase.from('expenses')
+      .select('*')
+      .eq('user_id', currentUser.id)
+      .order('expense_date', { ascending: false }),
+
+    supabase.from('appointments')
+      .select('*')
+      .eq('user_id', currentUser.id)
+      .eq('status', 'Состоялась')
+      .order('start_at', { ascending: false })
+  ]);
+
+  if (er.error || ar.error) {
+    $('expensesList').textContent =
+      'Ошибка загрузки финансов: ' +
+      (er.error?.message || ar.error?.message);
+    return;
+  }
+
+  expensesCache = er.data || [];
+  const incomes = ar.data || [];
+
+  const income = incomes.reduce(
+    (sum, x) => sum + Number(x.price || 0), 0
+  );
+
+  const expenses = expensesCache.reduce(
+    (sum, x) => sum + Number(x.amount || 0), 0
+  );
+
+  $('financeIncome').textContent =
+    money(income) + ' ' + currency();
+
+  $('financeExpenses').textContent =
+    money(expenses) + ' ' + currency();
+
+  $('financeBalance').textContent =
+    money(income - expenses) + ' ' + currency();
+
+  $('incomeList').innerHTML = incomes.length
+    ? incomes.map(x => {
+        const dt = localDateTime(x.start_at);
+        return `<div class="item">
+          ${escapeHtml(dt.date)} ·
+          ${escapeHtml(x.service_name || 'Услуга')} ·
+          ${money(x.price)} ${currency()}
+        </div>`;
+      }).join('')
+    : '<p class="muted">Подтверждённых доходов пока нет.</p>';
+
+  const list = $('expensesList');
+  list.innerHTML = '';
+
+  if (!expensesCache.length) {
+    list.innerHTML = '<p class="muted">Расходов пока нет.</p>';
+    return;
+  }
+
+  expensesCache.forEach(x => {
+    const el = document.createElement('div');
+    el.className = 'item';
+
+    const title = document.createElement('div');
+    title.className = 'item-title';
+    title.textContent = x.name || 'Расход';
+
+    const info = document.createElement('div');
+    info.className = 'item-info';
+    info.textContent =
+      `${x.expense_date || ''} · ${x.category || 'Прочее'} · ` +
+      `${money(x.amount)} ${currency()}\n${x.comment || ''}`;
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+
+    const edit = document.createElement('button');
+    edit.className = 'btn btn-light btn-small';
+    edit.textContent = 'Изменить';
+    edit.onclick = () => editExpense(x);
+
+    const del = document.createElement('button');
+    del.className = 'btn btn-danger btn-small';
+    del.textContent = 'Удалить';
+    del.onclick = () => deleteExpense(x.id);
+
+    actions.append(edit, del);
+    el.append(title, info, actions);
+    list.append(el);
+  });
+}
+window.loadFinance = loadFinance;
+
+async function saveExpense() {
+  if (!currentUser) return;
+
+  const id = $('expenseId').value;
+  const name = $('expenseTitle').value.trim();
+  const amount = Number($('expenseAmount').value);
+  const expense_date = $('expenseDate').value;
+  const category = $('expenseCategory').value;
+  const comment = $('expenseNotes').value.trim();
+
+  if (!name || !amount || amount <= 0 || !expense_date) {
+    showMessage(
+      'expenseMessage',
+      'Укажите название, сумму и дату расхода.',
+      true
+    );
+    return;
+  }
+
+  const record = {
+    user_id: currentUser.id,
+    name,
+    amount,
+    expense_date,
+    category,
+    comment
+  };
+
+  let result;
+
+  if (id) {
+    result = await supabase.from('expenses')
+      .update(record)
+      .eq('id', id)
+      .eq('user_id', currentUser.id);
+  } else {
+    result = await supabase.from('expenses').insert(record);
+  }
+
+  if (result.error) {
+    showMessage(
+      'expenseMessage',
+      'Ошибка сохранения расхода: ' + result.error.message,
+      true
+    );
+    return;
+  }
+
+  clearExpenseForm();
+  showMessage('expenseMessage', 'Расход сохранён.');
+  await loadFinance();
+}
+window.saveExpense = saveExpense;
+
+function editExpense(x) {
+  $('expenseId').value = x.id;
+  $('expenseTitle').value = x.name || '';
+  $('expenseAmount').value = x.amount ?? '';
+  $('expenseDate').value = x.expense_date || '';
+  $('expenseCategory').value = x.category || 'Прочее';
+  $('expenseNotes').value = x.comment || '';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function deleteExpense(id) {
+  if (!confirm('Удалить расход?')) return;
+
+  const { error } = await supabase.from('expenses')
+    .delete()
+    .eq('id', id)
+    .eq('user_id', currentUser.id);
+
+  if (error) {
+    alert('Ошибка удаления: ' + error.message);
+    return;
+  }
+
+  await loadFinance();
+}
+
+
+/* ================= НАСТРОЙКИ ================= */
+
+async function loadSettings() {
+  if (!currentUser) return;
+
+  const { data, error } = await supabase.from('master_settings')
+    .select('*')
+    .eq('user_id', currentUser.id)
+    .maybeSingle();
+
+  if (error) {
+    showMessage(
+      'settingsMessage',
+      'Ошибка загрузки настроек: ' + error.message,
+      true
+    );
+    return;
+  }
+
+  if (data) {
+    $('settingCurrency').value = data.currency || 'BYN';
+
+    const days = Array.isArray(data.work_days)
+      ? data.work_days.map(String)
+      : [];
+
+    document.querySelectorAll('.work-day').forEach(box => {
+      box.checked = days.includes(box.value);
+    });
+
+    $('settingWorkStart').value =
+      (data.work_start || '09:00').slice(0, 5);
+
+    $('settingWorkEnd').value =
+      (data.work_end || '18:00').slice(0, 5);
+  } else {
+    $('settingCurrency').value = 'BYN';
+
+    document.querySelectorAll('.work-day').forEach(box => {
+      box.checked = ['1', '2', '3', '4', '5'].includes(box.value);
+    });
+
+    $('settingWorkStart').value = '09:00';
+    $('settingWorkEnd').value = '18:00';
+  }
+
+  await loadFinance();
+}
+window.loadSettings = loadSettings;
+
+async function saveSettings() {
+  if (!currentUser) return;
+
+  const work_days = Array.from(
+    document.querySelectorAll('.work-day:checked')
+  ).map(box => Number(box.value));
+
+  const currencyValue = $('settingCurrency').value;
+  const work_start = $('settingWorkStart').value;
+  const work_end = $('settingWorkEnd').value;
+
+  if (!work_days.length || !work_start || !work_end) {
+    showMessage(
+      'settingsMessage',
+      'Выберите рабочие дни и укажите время работы.',
+      true
+    );
+    return;
+  }
+
+  if (work_start >= work_end) {
+    showMessage(
+      'settingsMessage',
+      'Время окончания должно быть позже времени начала.',
+      true
+    );
+    return;
+  }
+
+  const record = {
+    user_id: currentUser.id,
+    currency: currencyValue,
+    work_days,
+    work_start,
+    work_end
+  };
+
+  const { error } = await supabase.from('master_settings')
+    .upsert(record, { onConflict: 'user_id' });
+
+  if (error) {
+    showMessage(
+      'settingsMessage',
+      'Не удалось сохранить настройки: ' + error.message,
+      true
+    );
+    return;
+  }
+
+  showMessage('settingsMessage', 'Настройки сохранены.');
+
+  await loadServices();
+  await loadFinance();
+}
+window.saveSettings = saveSettings;
+
+
+/* ================= ЗАПУСК ПРИЛОЖЕНИЯ ================= */
+
+if (supabase) {
+  try {
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error) {
+      showMessage(
+        'authMessage',
+        'Не удалось проверить вход: ' + error.message,
+        true
+      );
+    }
+
+    updateScreen(data.session?.user || null);
+
+  } catch (e) {
+    updateScreen(null);
+    showMessage(
+      'authMessage',
+      'Ошибка подключения: ' + (e.message || e),
+      true
+    );
+  }
+} else {
+  updateScreen(null);
+  showMessage(
+    'authMessage',
+    'Сначала подключите Supabase Publishable key.',
+    true
+  );
+}
+
+</script>
+</body>
+</html>
